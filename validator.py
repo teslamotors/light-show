@@ -22,8 +22,10 @@ def validate(file):
     file.seek(20)
     compression_type, = struct.unpack("<B", file.read(1))
 
-    if (magic != b'PSEQ') or (start < 24) or (frame_count < 1) or (step_time < 15):
+    if (magic != b'PSEQ') or (start < 24) or (frame_count < 1):
         raise ValidationError("Unknown file format, expected FSEQ v2.0")
+    if not 15 <= step_time <= 100:
+        raise ValidationError(f"Expected frame interval between 15 and 100 ms, got {step_time} ms")
     if channel_count != 48 and channel_count != 200:
         raise ValidationError(f"Expected 48 or 200 channels, got {channel_count}")
     if compression_type != 0:
