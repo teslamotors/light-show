@@ -236,6 +236,10 @@ The following tables and images help show which channels are controlled on each 
 | Aux Park | 9 | 9 |
 | Side Marker | 10 | 10 |
 
+### Model Y Juniper front lights
+
+On one 2027 Model Y Juniper, FSEQ channel 11 or 12 alone faded the entire center front light bar. To reproduce that layout, use channel 11 for the bar, leave 12 at zero, and sequence the outer white strips separately on channels 7 and 8. These are one-based FSEQ channels. The test did not establish independent control of the two halves of the bar or whether the mapping varies by firmware. [Vehicle test and sequence details](https://github.com/teslamotors/light-show/issues/183)
+
 ### Model 3/Y with LED reflector lamps
 <img src="/images/3_headlights_reflector.png?raw=true" width="900"/><br>
 
