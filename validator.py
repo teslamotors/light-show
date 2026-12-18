@@ -1,5 +1,6 @@
 # Requires Python 3.7+
 import dataclasses
+import io
 import struct
 import sys
 import datetime
@@ -28,6 +29,19 @@ def validate(file):
         raise ValidationError(f"Expected 48 or 200 channels, got {channel_count}")
     if compression_type != 0:
         raise ValidationError("Expected file format to be V2 Uncompressed")
+    # The header promises frame_count * channel_count bytes of uncompressed data
+    # after the data offset. Check the file actually carries them: without this a
+    # truncated file passes validation and only fails once it is in the car.
+    expected_bytes = start + frame_count * channel_count
+    position = file.tell()
+    file.seek(0, io.SEEK_END)
+    actual_bytes = file.tell()
+    file.seek(position)
+    if actual_bytes < expected_bytes:
+        raise ValidationError(
+            f"Expected at least {expected_bytes} bytes for {frame_count} frames of "
+            f"{channel_count} channels, got {actual_bytes}"
+        )
     duration_s = (frame_count * step_time / 1000)
     if duration_s > 4*60*60:
         raise ValidationError(f"Expected total duration to be less than 4 hours, got {datetime.timedelta(seconds=duration_s)}")
